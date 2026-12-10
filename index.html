@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="description" content="Hưng Trí Design - trình thiết kế CAD/BIM chạy trực tiếp trên trình duyệt." />
+  <title>Hưng Trí Design</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand" title="Hưng Trí Design">
+        <img src="assets/logo.svg" alt="" />
+        <div><strong>Hưng Trí</strong><span>DESIGN</span></div>
+      </div>
+      <nav class="main-menu" aria-label="Trình đơn chính">
+        <button data-menu="file">Tệp</button><button data-menu="edit">Chỉnh sửa</button><button data-menu="view">Hiển thị</button>
+      </nav>
+      <div class="project-title"><span id="projectName">Dự án mới</span><small id="saveState">Đã lưu cục bộ</small></div>
+      <div class="top-actions">
+        <button id="undoBtn" class="icon-btn" title="Hoàn tác (Ctrl+Z)">↶</button>
+        <button id="redoBtn" class="icon-btn" title="Làm lại (Ctrl+Y)">↷</button>
+        <button id="assistantBtn" class="primary-btn">✦ Trợ lý AI</button>
+      </div>
+    </header>
+
+    <section class="ribbon" aria-label="Công cụ nhanh">
+      <div class="ribbon-group"><span>Mô hình</span>
+        <button data-tool="select" class="active">⌁<small>Chọn</small></button>
+        <button data-tool="wall">╱<small>Tường</small></button>
+        <button data-tool="door">∩<small>Cửa đi</small></button>
+        <button data-tool="window">▤<small>Cửa sổ</small></button>
+        <button data-tool="room">▦<small>Phòng</small></button>
+        <button data-tool="slab">▱<small>Sàn</small></button>
+      </div>
+      <div class="ribbon-group"><span>Kết cấu</span>
+        <button data-tool="column">▣<small>Cột</small></button>
+        <button data-tool="beam">━<small>Dầm</small></button>
+      </div>
+      <div class="ribbon-group"><span>MEP</span>
+        <button data-tool="pipe">●<small>Ống</small></button>
+        <button data-tool="duct">▰<small>Ống gió</small></button>
+      </div>
+      <div class="ribbon-group"><span>Dữ liệu</span>
+        <button id="openBtn">⌑<small>Mở</small></button>
+        <button id="saveBtn">⇩<small>Lưu .htd</small></button>
+        <button id="svgBtn">◇<small>SVG</small></button>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <aside class="left-panel panel">
+        <div class="panel-title"><span>Trình duyệt dự án</span><button id="addLevelBtn" title="Thêm tầng">＋</button></div>
+        <div class="panel-section">
+          <label class="section-label">Tầng</label>
+          <div id="levelList" class="tree-list"></div>
+        </div>
+        <div class="panel-section grow">
+          <label class="section-label">Cấu kiện</label>
+          <div id="elementTree" class="tree-list"></div>
+        </div>
+        <div class="stats-card" id="statsCard"></div>
+      </aside>
+
+      <section class="center-stage">
+        <div class="view-tabs">
+          <button data-view="plan" class="active">Mặt bằng</button>
+          <button data-view="3d">3D phối cảnh</button>
+          <button data-view="schedule">Bảng thống kê</button>
+          <div class="view-actions"><button id="zoomOutBtn">−</button><span id="zoomText">100%</span><button id="zoomInBtn">＋</button><button id="fitBtn">Vừa khung</button></div>
+        </div>
+        <div id="canvasWrap" class="canvas-wrap">
+          <canvas id="designCanvas" tabindex="0" aria-label="Bản vẽ mô hình"></canvas>
+          <div class="view-cube" id="viewCube"><b>TOP</b><span>FRONT</span></div>
+          <div class="tool-hint" id="toolHint">Chọn cấu kiện hoặc chọn một công cụ để bắt đầu.</div>
+        </div>
+        <div id="scheduleView" class="schedule-view hidden">
+          <div class="schedule-head"><div><h2>Bảng thống kê cấu kiện</h2><p>Dữ liệu được cập nhật trực tiếp từ mô hình.</p></div><button id="csvBtn">Xuất CSV</button></div>
+          <div class="table-wrap"><table><thead><tr><th>STT</th><th>Mã</th><th>Loại</th><th>Tên</th><th>Tầng</th><th>Kích thước / chiều dài</th><th>Vật liệu</th></tr></thead><tbody id="scheduleBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <aside class="right-panel panel">
+        <div class="panel-title"><span>Thuộc tính</span><button id="deleteBtn" title="Xóa cấu kiện">⌫</button></div>
+        <div id="emptyProperties" class="empty-state"><div>◇</div><strong>Chưa chọn cấu kiện</strong><p>Chọn một đối tượng trong bản vẽ hoặc cây dự án để chỉnh sửa.</p></div>
+        <form id="propertiesForm" class="properties hidden">
+          <label>Tên<input name="name" /></label>
+          <div class="form-grid"><label>Loại<input name="type" disabled /></label><label>Mã<input name="tag" /></label></div>
+          <div class="form-grid"><label>X1 (mm)<input name="x1" type="number" /></label><label>Y1 (mm)<input name="y1" type="number" /></label></div>
+          <div class="form-grid"><label>X2 (mm)<input name="x2" type="number" /></label><label>Y2 (mm)<input name="y2" type="number" /></label></div>
+          <div class="form-grid"><label>Rộng (mm)<input name="width" type="number" min="1" /></label><label>Cao (mm)<input name="height" type="number" min="1" /></label></div>
+          <label>Chiều dày (mm)<input name="thickness" type="number" min="1" /></label>
+          <label>Vật liệu<input name="material" /></label>
+          <label>Ghi chú<textarea name="notes" rows="3"></textarea></label>
+          <button type="submit" class="primary-btn wide">Cập nhật thuộc tính</button>
+        </form>
+      </aside>
+    </main>
+
+    <footer class="statusbar"><span id="statusText">Sẵn sàng</span><span id="cursorText">X: 0 · Y: 0 mm</span><span>Lưới: 500 mm</span><span id="elementCount">0 cấu kiện</span></footer>
+
+    <div id="menuPopover" class="menu-popover hidden"></div>
+    <input id="fileInput" type="file" accept=".htd,.json" hidden />
+
+    <aside id="assistantDrawer" class="assistant-drawer" aria-hidden="true">
+      <div class="assistant-head"><div><span class="ai-mark">✦</span><div><strong>Trợ lý Hưng Trí</strong><small>Bản nháp an toàn · Chỉ áp dụng khi bạn xác nhận</small></div></div><button id="closeAssistantBtn">×</button></div>
+      <div id="chatBody" class="chat-body">
+        <div class="message assistant"><b>Xin chào!</b><p>Hãy mô tả mô hình bạn muốn tạo. Ví dụ: “Tạo phòng 6m x 4m tên Phòng khách”, “Thêm tường dài 5000 mm” hoặc “Tạo cột 400 mm”.</p></div>
+      </div>
+      <div id="draftCard" class="draft-card hidden"><div><span>BẢN NHÁP</span><strong id="draftTitle"></strong><p id="draftMessage"></p></div><div><button id="discardDraftBtn">Hủy</button><button id="applyDraftBtn" class="primary-btn">Áp dụng</button></div></div>
+      <form id="chatForm" class="chat-form"><textarea id="chatInput" rows="2" placeholder="Mô tả thay đổi bạn muốn thực hiện…"></textarea><button type="submit" class="primary-btn">Gửi</button></form>
+    </aside>
+    <div id="scrim" class="scrim hidden"></div>
+    <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  </div>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

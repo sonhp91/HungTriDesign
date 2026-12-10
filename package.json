@@ -1,0 +1,1 @@
+{"name":"hung-tri-design","version":"1.0.0","private":true,"type":"module","description":"Ứng dụng CAD/BIM trên trình duyệt mang thương hiệu Hưng Trí Design","scripts":{"start":"python3 -m http.server 8080","test":"node --test","check":"node --check src/model.js && node --check src/app.js"},"license":"AGPL-3.0-only"}
